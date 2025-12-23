@@ -1,0 +1,37 @@
+<div class="layout-wrapper">
+  <header class="app-header">
+    <div class="container-fluid">
+      <div class="d-flex justify-content-between align-items-center py-3">
+        <div class="d-flex align-items-center">
+          <h1 class="h4 mb-0 fw-bold text-white me-4">Gestión de Solicitudes</h1>
+          <span class="text-white-50 small">NTT DATA</span>
+        </div>
+        <div class="d-flex align-items-center gap-3">
+          <span class="text-white">
+            <i class="bi bi-person-circle me-2"></i>
+            Bienvenido, <strong>{{ currentUser?.username }}</strong>
+          </span>
+          <button class="btn btn-outline-light btn-sm" (click)="logout()">
+            <i class="bi bi-box-arrow-right me-2"></i>Cerrar Sesión
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="app-main">
+    <div class="container-fluid py-4">
+      <router-outlet></router-outlet>
+    </div>
+  </main>
+
+  <footer class="app-footer">
+    <div class="container-fluid">
+      <div class="d-flex justify-content-between align-items-center py-3">
+        <span class="text-muted small">© 2025 NTT DATA. Todos los derechos reservados.</span>
+        <span class="text-muted small">Sistema de Gestión de Solicitudes v1.0</span>
+      </div>
+    </div>
+  </footer>
+</div>
+

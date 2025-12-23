@@ -1,0 +1,148 @@
+<div class="content-wrapper">
+  <div class="page-header mb-4">
+    <div class="d-flex justify-content-between align-items-center">
+      <div>
+        <h1 class="h3 mb-2 fw-bold text-dark">Procesamiento en Lote</h1>
+        <p class="text-muted mb-0">Procesa múltiples solicitudes automáticamente según criterios</p>
+      </div>
+      <button class="btn btn-outline-secondary" (click)="goBack()">
+        <i class="bi bi-arrow-left me-2"></i>Volver a Lista
+      </button>
+    </div>
+  </div>
+
+  <div class="row justify-content-center">
+    <div class="col-lg-9">
+      <div class="card shadow-sm border-0">
+        <div class="card-body p-4">
+          <p class="text-muted mb-4">
+            <i class="bi bi-info-circle me-2"></i>
+            Procesa solicitudes antiguas cambiando su estado automáticamente según los criterios especificados.
+          </p>
+
+          <form [formGroup]="batchForm" (ngSubmit)="onSubmit()">
+            <div class="mb-3">
+              <label for="daysOld" class="form-label fw-semibold">Días de Antigüedad <span class="text-danger">*</span></label>
+              <input
+                id="daysOld"
+                type="number"
+                class="form-control"
+                formControlName="daysOld"
+                [class.is-invalid]="batchForm.get('daysOld')?.invalid && batchForm.get('daysOld')?.touched"
+                min="1"
+              />
+              <div class="invalid-feedback" *ngIf="batchForm.get('daysOld')?.invalid && batchForm.get('daysOld')?.touched">
+                <span *ngIf="batchForm.get('daysOld')?.errors?.['required']">Los días de antigüedad son requeridos</span>
+                <span *ngIf="batchForm.get('daysOld')?.errors?.['min']">Debe ser al menos 1 día</span>
+              </div>
+              <div class="form-text">Procesar solicitudes con más de esta cantidad de días</div>
+            </div>
+
+            <div class="mb-3">
+              <label for="fromStatus" class="form-label fw-semibold">Estado Origen <span class="text-danger">*</span></label>
+              <select
+                id="fromStatus"
+                class="form-select"
+                formControlName="fromStatus"
+              >
+                <option *ngFor="let status of statusOptions" [value]="status">
+                  {{ getStatusLabel(status) }}
+                </option>
+              </select>
+              <div class="form-text">Estado actual de las solicitudes a procesar</div>
+            </div>
+
+            <div class="mb-4">
+              <label for="toStatus" class="form-label fw-semibold">Estado Destino <span class="text-danger">*</span></label>
+              <select
+                id="toStatus"
+                class="form-select"
+                formControlName="toStatus"
+              >
+                <option *ngFor="let status of statusOptions" [value]="status">
+                  {{ getStatusLabel(status) }}
+                </option>
+              </select>
+              <div class="form-text">Estado al que se cambiarán las solicitudes</div>
+            </div>
+
+            <div class="alert alert-success" *ngIf="successMessage" role="alert">
+              <i class="bi bi-check-circle-fill me-2"></i>{{ successMessage }}
+            </div>
+
+            <div class="alert alert-danger" *ngIf="errorMessage" role="alert">
+              <i class="bi bi-exclamation-triangle-fill me-2"></i>{{ errorMessage }}
+            </div>
+
+            <div class="d-flex justify-content-end gap-2">
+              <button type="button" class="btn btn-outline-secondary" (click)="goBack()" [disabled]="isLoading">
+                Cancelar
+              </button>
+              <button type="submit" class="btn btn-primary" [disabled]="batchForm.invalid || isLoading">
+                <span *ngIf="!isLoading">
+                  <i class="bi bi-gear-wide-connected me-2"></i>Procesar Solicitudes
+                </span>
+                <span *ngIf="isLoading">
+                  <span class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>
+                  Procesando...
+                </span>
+              </button>
+            </div>
+          </form>
+
+          <div class="card bg-light border-0 mt-4" *ngIf="result">
+            <div class="card-body">
+              <h3 class="h5 mb-4 fw-bold text-primary">
+                <i class="bi bi-check-circle me-2"></i>Resultado del Procesamiento
+              </h3>
+              <div class="row g-3">
+                <div class="col-md-6">
+                  <div class="d-flex flex-column">
+                    <label class="text-muted small text-uppercase fw-semibold mb-1">ID del Trabajo</label>
+                    <span class="fw-semibold">{{ result.jobId }}</span>
+                  </div>
+                </div>
+                <div class="col-md-6">
+                  <div class="d-flex flex-column">
+                    <label class="text-muted small text-uppercase fw-semibold mb-1">Estado</label>
+                    <span class="badge bg-success">{{ result.status }}</span>
+                  </div>
+                </div>
+                <div class="col-md-6">
+                  <div class="d-flex flex-column">
+                    <label class="text-muted small text-uppercase fw-semibold mb-1">Hora de Inicio</label>
+                    <span>{{ result.startTime | date:'medium' }}</span>
+                  </div>
+                </div>
+                <div class="col-md-6">
+                  <div class="d-flex flex-column">
+                    <label class="text-muted small text-uppercase fw-semibold mb-1">Hora de Fin</label>
+                    <span>{{ result.endTime | date:'medium' }}</span>
+                  </div>
+                </div>
+                <div class="col-md-4">
+                  <div class="d-flex flex-column">
+                    <label class="text-muted small text-uppercase fw-semibold mb-1">Elementos Procesados</label>
+                    <span class="fw-bold text-primary fs-5">{{ result.processedItems }}</span>
+                  </div>
+                </div>
+                <div class="col-md-4">
+                  <div class="d-flex flex-column">
+                    <label class="text-muted small text-uppercase fw-semibold mb-1">Elementos Escritos</label>
+                    <span class="fw-bold text-success fs-5">{{ result.writtenItems }}</span>
+                  </div>
+                </div>
+                <div class="col-md-4">
+                  <div class="d-flex flex-column">
+                    <label class="text-muted small text-uppercase fw-semibold mb-1">Elementos Omitidos</label>
+                    <span class="fw-bold text-warning fs-5">{{ result.skippedItems }}</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

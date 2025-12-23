@@ -1,0 +1,181 @@
+<div class="content-wrapper">
+  <div class="page-header mb-4">
+    <div class="d-flex justify-content-between align-items-center">
+      <div>
+        <h1 class="h3 mb-2 fw-bold text-dark">Detalle de Solicitud</h1>
+        <p class="text-muted mb-0">Información completa y edición de la solicitud</p>
+      </div>
+      <button class="btn btn-outline-secondary" (click)="goBack()">
+        <i class="bi bi-arrow-left me-2"></i>Volver a Lista
+      </button>
+    </div>
+  </div>
+
+  <div class="text-center py-5" *ngIf="isLoading && !request">
+    <div class="spinner-border text-primary" role="status">
+      <span class="visually-hidden">Cargando...</span>
+    </div>
+    <p class="mt-3 text-muted">Cargando solicitud...</p>
+  </div>
+
+  <div class="alert alert-danger" *ngIf="errorMessage && !request" role="alert">
+    <i class="bi bi-exclamation-triangle-fill me-2"></i>{{ errorMessage }}
+  </div>
+
+  <div class="row justify-content-center" *ngIf="request">
+    <div class="col-lg-11">
+      <div class="card shadow-sm border-0">
+        <div class="card-header bg-white border-bottom py-3">
+          <div class="d-flex justify-content-between align-items-start flex-wrap gap-3">
+            <div>
+              <h2 class="h4 mb-2 fw-bold text-dark">{{ request.title }}</h2>
+              <span [class]="getStatusClass(request.status)" class="badge">
+                {{ getStatusLabel(request.status) }}
+              </span>
+            </div>
+            <button
+              *ngIf="!isEditing"
+              class="btn btn-primary"
+              (click)="enableEdit()"
+            >
+              <i class="bi bi-pencil me-2"></i>Editar
+            </button>
+          </div>
+        </div>
+        <div class="card-body p-4">
+          <div class="alert alert-success" *ngIf="successMessage" role="alert">
+            <i class="bi bi-check-circle-fill me-2"></i>{{ successMessage }}
+          </div>
+
+          <div class="alert alert-danger" *ngIf="errorMessage" role="alert">
+            <i class="bi bi-exclamation-triangle-fill me-2"></i>{{ errorMessage }}
+          </div>
+
+          <form [formGroup]="requestForm" *ngIf="isEditing">
+            <div class="mb-3">
+              <label for="title" class="form-label fw-semibold">Título <span class="text-danger">*</span></label>
+              <input
+                id="title"
+                type="text"
+                class="form-control"
+                formControlName="title"
+                [class.is-invalid]="requestForm.get('title')?.invalid && requestForm.get('title')?.touched"
+                maxlength="200"
+              />
+              <div class="invalid-feedback" *ngIf="requestForm.get('title')?.invalid && requestForm.get('title')?.touched">
+                <span *ngIf="requestForm.get('title')?.errors?.['required']">El título es requerido</span>
+                <span *ngIf="requestForm.get('title')?.errors?.['maxlength']">El título no puede exceder 200 caracteres</span>
+              </div>
+              <div class="form-text text-end">{{ requestForm.get('title')?.value?.length || 0 }}/200</div>
+            </div>
+
+            <div class="mb-3">
+              <label for="description" class="form-label fw-semibold">Descripción <span class="text-danger">*</span></label>
+              <textarea
+                id="description"
+                class="form-control"
+                formControlName="description"
+                [class.is-invalid]="requestForm.get('description')?.invalid && requestForm.get('description')?.touched"
+                maxlength="1000"
+                rows="6"
+              ></textarea>
+              <div class="invalid-feedback" *ngIf="requestForm.get('description')?.invalid && requestForm.get('description')?.touched">
+                <span *ngIf="requestForm.get('description')?.errors?.['required']">La descripción es requerida</span>
+                <span *ngIf="requestForm.get('description')?.errors?.['maxlength']">La descripción no puede exceder 1000 caracteres</span>
+              </div>
+              <div class="form-text text-end">{{ requestForm.get('description')?.value?.length || 0 }}/1000</div>
+            </div>
+
+            <div class="mb-3">
+              <label for="category" class="form-label fw-semibold">Categoría <span class="text-danger">*</span></label>
+              <input
+                id="category"
+                type="text"
+                class="form-control"
+                formControlName="category"
+                [class.is-invalid]="requestForm.get('category')?.invalid && requestForm.get('category')?.touched"
+                maxlength="100"
+              />
+              <div class="invalid-feedback" *ngIf="requestForm.get('category')?.invalid && requestForm.get('category')?.touched">
+                <span *ngIf="requestForm.get('category')?.errors?.['required']">La categoría es requerida</span>
+                <span *ngIf="requestForm.get('category')?.errors?.['maxlength']">La categoría no puede exceder 100 caracteres</span>
+              </div>
+              <div class="form-text text-end">{{ requestForm.get('category')?.value?.length || 0 }}/100</div>
+            </div>
+
+            <div class="mb-4">
+              <label for="status" class="form-label fw-semibold">Estado</label>
+              <select
+                id="status"
+                class="form-select"
+                formControlName="status"
+              >
+                <option *ngFor="let status of statusOptions" [value]="status">
+                  {{ getStatusLabel(status) }}
+                </option>
+              </select>
+            </div>
+
+            <div class="d-flex justify-content-end gap-2">
+              <button type="button" class="btn btn-outline-secondary" (click)="cancelEdit()" [disabled]="isLoading">
+                Cancelar
+              </button>
+              <button type="button" class="btn btn-primary" (click)="saveChanges()" [disabled]="requestForm.invalid || isLoading">
+                <span *ngIf="!isLoading">
+                  <i class="bi bi-check-circle me-2"></i>Guardar Cambios
+                </span>
+                <span *ngIf="isLoading">
+                  <span class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>
+                  Guardando...
+                </span>
+              </button>
+            </div>
+          </form>
+
+          <div *ngIf="!isEditing" class="row g-4">
+            <div class="col-md-6">
+              <div class="border-bottom pb-3 mb-3">
+                <label class="text-muted small text-uppercase fw-semibold mb-2 d-block">Categoría</label>
+                <p class="mb-0 fw-semibold">{{ request.category }}</p>
+              </div>
+            </div>
+            <div class="col-md-6">
+              <div class="border-bottom pb-3 mb-3">
+                <label class="text-muted small text-uppercase fw-semibold mb-2 d-block">Estado</label>
+                <p class="mb-0">
+                  <span [class]="getStatusClass(request.status)" class="badge">
+                    {{ getStatusLabel(request.status) }}
+                  </span>
+                </p>
+              </div>
+            </div>
+            <div class="col-12">
+              <div class="border-bottom pb-3 mb-3">
+                <label class="text-muted small text-uppercase fw-semibold mb-2 d-block">Descripción</label>
+                <p class="mb-0">{{ request.description }}</p>
+              </div>
+            </div>
+            <div class="col-md-6">
+              <div class="border-bottom pb-3 mb-3">
+                <label class="text-muted small text-uppercase fw-semibold mb-2 d-block">Usuario</label>
+                <p class="mb-0">{{ request.username }}</p>
+              </div>
+            </div>
+            <div class="col-md-6">
+              <div class="border-bottom pb-3 mb-3">
+                <label class="text-muted small text-uppercase fw-semibold mb-2 d-block">Fecha de Creación</label>
+                <p class="mb-0">{{ formatDate(request.createdAt) }}</p>
+              </div>
+            </div>
+            <div class="col-md-6">
+              <div class="pb-3">
+                <label class="text-muted small text-uppercase fw-semibold mb-2 d-block">Última Actualización</label>
+                <p class="mb-0">{{ formatDate(request.updatedAt) }}</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
